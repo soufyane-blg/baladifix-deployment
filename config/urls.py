@@ -21,6 +21,8 @@ from django.urls import include, path
 from reports.views import health_check
 
 urlpatterns = [
+    path("", include("django_prometheus.urls")),
+
     path("admin/", admin.site.urls),
     path("api/reports/", include("reports.urls")),
     path("health/", health_check, name="health"),
