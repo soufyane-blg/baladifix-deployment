@@ -1,120 +1,95 @@
-BaladiFix
+# BaladiFix – Deployment & Maintenance
 
-BaladiFix is a backend application that allows users to report municipal infrastructure problems, such as damaged roads, broken streetlights, and waste-related issues.
+A Django REST API for reporting local infrastructure issues (damaged roads, broken streetlights, waste, and sidewalks), demonstrating containerization, CI, automated testing, structured logging, and monitoring.
 
-The application is built with Django REST Framework and provides a simple REST API for creating, listing, and retrieving reports.
+- **Student:** Soufyane Belgueliel (`20222022700`)
+- **Course:** ESOF401 – Software Deployment and Maintenance (`2026–2027`)
+- **Repository:** https://github.com/soufyane-blg/baladifix-deployment
 
-Features
+## Technologies
+Python · Django REST Framework · Docker & Docker Compose · GitHub Actions · Ruff · Prometheus · Grafana
 
-* Create municipal reports.
-* View all submitted reports.
-* Retrieve a specific report.
-* Categorize infrastructure problems.
-* Track report status.
-* Check application health.
-* Record structured application logs.
-* Monitor HTTP requests.
+## Features
+- Create, list, and retrieve municipal infrastructure reports
+- Categories: `streetlight`, `road`, `waste`, `sidewalk`, `other`
+- Statuses: `pending`, `in_progress`, `resolved`
+- Structured JSON logging (`http_method`, `path`, `status_code`, `duration_ms`)
+- Automated testing, CI, health check, and monitoring
 
-Technologies
+## Project Structure
+```text
+baladifix-deployment/
+├── .github/workflows/
+├── config/
+├── reports/ (middleware.py, models.py, views.py, tests.py)
+├── Dockerfile
+├── docker-compose.yml
+├── prometheus.yml
+├── requirements.txt
+├── manage.py
+└── README.md
+```
 
-* Python
-* Django
-* Django REST Framework
-* SQLite
-* Docker
-* Docker Compose
-* GitHub Actions
-* Ruff
-* Prometheus
-* Grafana
+## Quick Start
 
-Getting Started
+### Option 1: Docker Compose (Recommended)
+```bash
+git clone [https://github.com/soufyane-blg/baladifix-deployment.git](https://github.com/soufyane-blg/baladifix-deployment.git)
+cd baladifix-deployment
+docker compose up --build -d
+docker compose exec web python manage.py migrate
+```
+To stop: `docker compose down`
 
-1. Clone the repository
-
-git clone <repository-url>
-cd <repository-directory>
-
-2. Create a virtual environment
-
+### Option 2: Local Setup
+```bash
 python3 -m venv venv
 source venv/bin/activate
-
-3. Install dependencies
-
 pip install -r requirements.txt
-
-4. Apply database migrations
-
 python manage.py migrate
-
-5. Run the application
-
 python manage.py runserver
+```
 
-The application will be available at:
+## Services
+| Service | URL |
+| :--- | :--- |
+| Django API | http://localhost:8000 |
+| Health Check | http://localhost:8000/health/ |
+| Metrics | http://localhost:8000/metrics |
+| Prometheus | http://localhost:9090 |
+| Grafana | http://localhost:3000 |
 
-http://localhost:8000
+## API Endpoints
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/api/reports/` | List all reports |
+| `POST` | `/api/reports/` | Create a report |
+| `GET` | `/api/reports/{id}/` | Retrieve a specific report |
+| `GET` | `/health/` | Application health check |
+| `GET` | `/metrics` | Prometheus metrics |
 
-Running with Docker
+```bash
+curl -X POST http://localhost:8000/api/reports/ \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Broken streetlight","description":"Streetlight is not working","category":"streetlight","location":"Istanbul"}'
+```
 
-Build and start the services:
+Health check response:
+```json
+{"status": "healthy", "application": "BaladiFix API"}
+```
 
-docker compose up --build -d
+## Testing, Quality & CI
+```bash
+python manage.py test   # 5 automated API tests
+ruff check .            # Code quality check
+```
+On push or pull request, **GitHub Actions** runs: Checkout → Setup Python 3.12 → Install dependencies → Ruff → Django tests → Build Docker image.
 
-Apply database migrations:
+## Monitoring & Logging
+- **Prometheus** scrapes `http://web:8000/metrics` every `5s` (via `django-prometheus`).
+- **Grafana** visualizes request count, rate, and response time on **`BaladiFix Monitoring Dashboard 20222022700`**.
+- **Logging:** Custom middleware emits structured JSON logs per request to `stdout`.
 
-docker compose exec web python manage.py migrate
-
-Check running services:
-
-docker compose ps
-
-Stop the services:
-
-docker compose down
-
-API Endpoints
-
-Method	Endpoint	Description
-GET	/api/reports/	List all reports
-POST	/api/reports/	Create a report
-GET	/api/reports/{id}/	Retrieve a report
-GET	/health/	Check application health
-GET	/metrics	Application monitoring metrics
-
-Create a Report
-
-Example request body:
-
-{
-  "title": "Broken streetlight",
-  "description": "The streetlight is not working.",
-  "category": "streetlight",
-  "location": "Istanbul"
-}
-
-Testing
-
-Run automated tests:
-
-python manage.py test
-
-Run code quality checks:
-
-ruff check .
-
-Monitoring
-
-The application uses Prometheus and Grafana to monitor HTTP requests and response times.
-
-When running with Docker Compose, the services are available at:
-
-Service	URL
-Django API	http://localhost:8000
-Prometheus	http://localhost:9090
-Grafana	http://localhost:3000
-
-Project Purpose
-
-BaladiFix was developed to demonstrate backend development using Django REST Framework, together with containerization, automated testing, continuous integration, logging, and application monitoring.
+## Limitations
+No centralized logging, distributed tracing, container registry publishing, or automatic remote deployment.
